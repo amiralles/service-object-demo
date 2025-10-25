@@ -6,29 +6,27 @@ A simple Rails app demonstrating how to implement and use the
 ## Usage
 
 The only thing you have to do is to inherit from `Service::Base`
-and implement the `perform_call` method:
+and implement the `perform_call` and `initialize` methods.
+
+This is how the **Service Object** from the demo looks:
 
 ```ruby
+# demo-service-objects/app/services/it_might_crash.rb
 class ItMightCrash < Service::Base
   def initialize(seed: nil)
+    # Service initialization code goes here.
+
     super()
     @random_generator = seed ? Random.new(seed) : Random.new
   end
 
-  protected
-
   def perform_call
     # Your business logic goes here.
+
     return "You Rock!" if random_number.even?
 
     raise StandardError, "Busted :/"
   end
-
-  private
-
-  def random_number = random_generator.rand(100)
-
-  attr_reader :random_generator
 end
 ```
 
@@ -39,19 +37,19 @@ end
 result = ItMightCrash.call(seed: 42)
 
 if result.success?
-  puts result.result  # "You Rock!"
+  puts result.result
 else
-  puts result.error.message  # "Busted :/"
+  puts result.error.message
 end
 ```
 
-**Dangerous call** - returns the value or raise an exception:
+**Dangerous call** - returns the value or raises an exception:
 ```ruby
 begin
   result = ItMightCrash.call!(seed: 42)
-  puts result  # "You Rock!"
+  puts result
 rescue StandardError => e
-  puts e.message  # "Busted :/"
+  puts e.message
 end
 ```
 
@@ -62,3 +60,7 @@ bin/rails server
 ```
 
 Visit `http://localhost:3000` to see the interactive demo.
+
+<img width="916" height="462" alt="Screenshot 2025-10-25 at 1 28 46 PM" src="https://github.com/user-attachments/assets/076ba4bf-436c-4c87-8700-9eabca9c321e" />
+
+
