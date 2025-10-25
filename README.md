@@ -1,24 +1,64 @@
-# README
+# Service Objects Demo
 
-This README would normally document whatever steps are necessary to get the
-application up and running.
+A simple Rails app demonstrating how to implement and use the
+**Service Object** pattern without introducing additional libraries.
 
-Things you may want to cover:
+## Usage
 
-* Ruby version
+The only thing you have to do is to inherit from `Service::Base`
+and implement the `perform_call` method:
 
-* System dependencies
+```ruby
+class ItMightCrash < Service::Base
+  def initialize(seed: nil)
+    super()
+    @random_generator = seed ? Random.new(seed) : Random.new
+  end
 
-* Configuration
+  protected
 
-* Database creation
+  def perform_call
+    # Your business logic goes here.
+    return "You Rock!" if random_number.even?
 
-* Database initialization
+    raise StandardError, "Busted :/"
+  end
 
-* How to run the test suite
+  private
 
-* Services (job queues, cache servers, search engines, etc.)
+  def random_number = random_generator.rand(100)
 
-* Deployment instructions
+  attr_reader :random_generator
+end
+```
 
-* ...
+### Calling Services
+
+**Safe call** - Returns a Result object:
+```ruby
+result = ItMightCrash.call(seed: 42)
+
+if result.success?
+  puts result.result  # "You Rock!"
+else
+  puts result.error.message  # "Busted :/"
+end
+```
+
+**Dangerous call** - returns the value or raise an exception:
+```ruby
+begin
+  result = ItMightCrash.call!(seed: 42)
+  puts result  # "You Rock!"
+rescue StandardError => e
+  puts e.message  # "Busted :/"
+end
+```
+
+## Running the Demo
+
+```bash
+bin/rails server
+```
+
+Visit `http://localhost:3000` to see the interactive demo.
